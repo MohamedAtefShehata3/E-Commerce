@@ -9,14 +9,14 @@ import {
   ElementRef,
   ViewChild,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductsService } from '../../core/services/product/products.service';
 import { CartService } from '../../core/services/cart/cart.service';
 import { WishlistService } from '../../core/services/wishlist/wishlist.service';
 import { Product } from '../../core/models/product.interface';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-details',
   styleUrl: './details.css',
   templateUrl: './details.html',
@@ -42,9 +42,18 @@ export class Details implements OnInit {
 
   product = signal<Product>({} as Product);
 
+  // ngOnInit(): void {
+  //   this.activatedRoute.paramMap.subscribe((params) => {
+  //     this.getSpecificProductsData(params.get('id')!);
+  //   });
+  // }
+
   ngOnInit(): void {
     this.activatedRoute.paramMap.subscribe((params) => {
-      this.getSpecificProductsData(params.get('id')!);
+      const id = params.get('id');
+      if (id) {
+        this.getSpecificProductsData(id);
+      }
     });
   }
 

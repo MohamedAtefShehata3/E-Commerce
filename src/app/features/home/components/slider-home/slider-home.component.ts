@@ -31,6 +31,13 @@ export class SliderHomeComponent {
       btnText: 'View Deals',
       color: 'from-secondary/90 to-secondary/50',
     },
+    {
+      title: 'Premium Quality Guaranteed',
+      desc: 'Fresh from farm to your table',
+      image: 'assets/images/slider-1.jpeg',
+      btnText: 'View Deals',
+      color: 'from-secondary/90 to-secondary/50',
+    },
   ];
 
   constructor() {

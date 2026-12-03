@@ -54,30 +54,30 @@ export class Navbar implements OnInit {
     });
   }
 
-  syncCart(): void {
-    const localCart = JSON.parse(localStorage.getItem('guestCart') || '{"product":[]}');
-    if (localCart.product.length > 0) {
-      localCart.product.forEach((item: any) => {
-        this.cartService.AddProductToCart(item.product._id).subscribe({
-          next: (res) => {
-            this.cartService.cartCount.set(res.numOfCartItem);
-          },
-        });
-      });
-      localStorage.removeItem('guestCart');
-    }
-  }
+  // syncCart(): void {
+  //   const localCart = JSON.parse(localStorage.getItem('guestCart') || '{"product":[]}');
+  //   if (localCart.product.length > 0) {
+  //     localCart.product.forEach((item: any) => {
+  //       this.cartService.AddProductToCart(item.product._id).subscribe({
+  //         next: (res) => {
+  //           this.cartService.cartCount.set(res.numOfCartItem);
+  //         },
+  //       });
+  //     });
+  //     localStorage.removeItem('guestCart');
+  //   }
+  // }
 
-  loadGuestCounts(): void {
-    const localCart = JSON.parse(localStorage.getItem('guestCart') || '{"product":[]}');
-    this.cartService.cartCount.set(localCart.product.length);
+  // loadGuestCounts(): void {
+  //   const localCart = JSON.parse(localStorage.getItem('guestCart') || '{"product":[]}');
+  //   this.cartService.cartCount.set(localCart.product.length);
 
-    const localWish = JSON.parse(localStorage.getItem('guestWishlist') || '[]');
-    this.wishlistService.wishlistCount.set(localWish.length);
+  //   const localWish = JSON.parse(localStorage.getItem('guestWishlist') || '[]');
+  //   this.wishlistService.wishlistCount.set(localWish.length);
 
-    const idsOnly = localWish.map((item: any) => item._id || item.id);
-    this.wishlistService.wishlist.set(idsOnly);
-  }
+  //   const idsOnly = localWish.map((item: any) => item._id || item.id);
+  //   this.wishlistService.wishlist.set(idsOnly);
+  // }
 
   syncWishlist(): void {
     const localWish = this.wishlistService.getLocalWishlist();
@@ -86,6 +86,46 @@ export class Navbar implements OnInit {
         this.wishlistService.addProductToWishlist(item._id).subscribe();
       });
       localStorage.removeItem('guestWishlist');
+    }
+  }
+
+  private readGuestCart(): any[] {
+    try {
+      const cart = JSON.parse(localStorage.getItem('guestCart') ?? 'null');
+      return Array.isArray(cart?.product) ? cart.product : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private readGuestWishlist(): any[] {
+    try {
+      const wish = JSON.parse(localStorage.getItem('guestWishlist') ?? 'null');
+      return Array.isArray(wish) ? wish : [];
+    } catch {
+      return [];
+    }
+  }
+
+  loadGuestCounts(): void {
+    this.cartService.cartCount.set(this.readGuestCart().length);
+
+    const localWish = this.readGuestWishlist();
+    this.wishlistService.wishlistCount.set(localWish.length);
+    this.wishlistService.wishlist.set(localWish.map((item: any) => item._id || item.id));
+  }
+
+  syncCart(): void {
+    const items = this.readGuestCart();
+    if (items.length > 0) {
+      items.forEach((item: any) => {
+        const id = item.product?._id;
+        if (!id) return;
+        this.cartService.AddProductToCart(id).subscribe({
+          next: (res) => this.cartService.cartCount.set(res.numOfCartItem),
+        });
+      });
+      localStorage.removeItem('guestCart');
     }
   }
 }

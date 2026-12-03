@@ -29,10 +29,22 @@ export class Login {
     ],
   });
 
+  errorMessage = '';
+  isLoading = false;
+
   submitForm(): void {
-    if (this.loginForm.valid) {
-      this.authService.signIn(this.loginForm.value).subscribe((res) => {
-        if (res.message == 'success') {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.authService.signIn(this.loginForm.value).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        if (res.message === 'success') {
           localStorage.setItem('freshToken', res.token);
           localStorage.setItem('freshUser', JSON.stringify(res.user));
           this.authService.isLogged.set(true);
@@ -40,10 +52,12 @@ export class Login {
           this.syncWishlist();
           this.router.navigate(['/']);
         }
-      });
-    } else {
-      this.loginForm.markAllAsTouched();
-    }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'Incorrect email or password.';
+      },
+    });
   }
 
   syncWishlist(): void {

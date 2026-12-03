@@ -20,6 +20,9 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  errorMessage = '';
+  isLoading = false;
+
   registerForm: FormGroup = this.fb.group(
     {
       name: ['', [Validators.required, Validators.minLength(3)]],
@@ -38,25 +41,52 @@ export class Register {
   );
 
   submitForm(): void {
-    if (this.registerForm.valid) {
-      this.authService.signUp(this.registerForm.value).subscribe((res) => {
-        if (res.message == 'success') {
-          this.router.navigate(['/login']);
-        }
-      });
-    } else {
+    if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
+      return;
     }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.authService.signUp(this.registerForm.value).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        if (res.message === 'success') {
+          // لو عايز يدخل على الموقع مباشرة بعد التسجيل:
+          if (res.token) {
+            localStorage.setItem('freshToken', res.token);
+            localStorage.setItem('freshUser', JSON.stringify(res.user));
+            this.authService.isLogged.set(true);
+            this.router.navigate(['/']);
+          } else {
+            this.router.navigate(['/login']);
+          }
+        }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'Registration failed. Please try again.';
+      },
+    });
   }
 
   confirmPassword(group: AbstractControl) {
     const password = group.get('password')?.value;
-    const rePassword = group.get('rePassword')?.value;
+    const rePasswordControl = group.get('rePassword');
+    const rePassword = rePasswordControl?.value;
 
-    if (password !== rePassword && rePassword !== '') {
-      group.get('rePassword')?.setErrors({ mismatch: true });
+    if (!rePassword) return null;
+
+    if (password !== rePassword) {
+      rePasswordControl?.setErrors({ ...rePasswordControl.errors, mismatch: true });
       return { mismatch: true };
+    } else {
+      if (rePasswordControl?.hasError('mismatch')) {
+        const { mismatch, ...otherErrors } = rePasswordControl.errors || {};
+        rePasswordControl.setErrors(Object.keys(otherErrors).length ? otherErrors : null);
+      }
+      return null;
     }
-    return null;
   }
 }

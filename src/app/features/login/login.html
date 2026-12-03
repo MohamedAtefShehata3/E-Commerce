@@ -99,6 +99,12 @@
                 }
             </div>
 
+            @if (errorMessage) {
+            <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                {{ errorMessage }}
+            </div>
+            }
+
             <div class="pt-2">
                 <button type="submit"
                     class="w-full cursor-pointer bg-green-600 hover:bg-green-700 text-white font-medium py-3 rounded-lg transition duration-200">

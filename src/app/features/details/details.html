@@ -40,11 +40,11 @@
                         <div class="flex items-center gap-2">
                             <span
                                 class="bg-primary-50 text-primary-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
-                                {{ product().category.name }}
+                                {{ product()?.category?.name }}
                             </span>
                             <span class="text-gray-300">•</span>
                             <span class="text-sm font-medium text-gray-500 italic">{{
-                                product().brand.name
+                                product()?.brand?.name
                                 }}</span>
                         </div>
                         <span
@@ -55,32 +55,32 @@
                     </div>
 
                     <h1 class="text-3xl lg:text-4xl font-black text-secondary mb-4 leading-tight">
-                        {{ product().title }}
+                        {{ product()?.title }}
                     </h1>
 
                     <div class="flex items-center gap-2 mb-8">
                         <div class="flex text-amber-400 gap-0.5">
                             <i class="fa-solid fa-star"></i>
                         </div>
-                        <span class="text-sm font-medium text-gray-400">({{ product().ratingsAverage }}) Rating</span>
+                        <span class="text-sm font-medium text-gray-400">({{ product()?.ratingsAverage }}) Rating</span>
                     </div>
 
                     <div class="flex items-end gap-4 mb-8 p-6 bg-gray-50 rounded-2xl">
                         <div class="flex flex-col">
-                            @if (product().priceAfterDiscount) {
-                            <span class="text-sm text-gray-400 line-through mb-1">{{ product().price }} EGP</span>
+                            @if (product()?.priceAfterDiscount) {
+                            <span class="text-sm text-gray-400 line-through mb-1">{{ product()?.price }} EGP</span>
                             }
                             <span class="text-4xl font-black text-secondary leading-none">{{
-                                product().priceAfterDiscount ?? product().price }}
+                                product()?.priceAfterDiscount ?? product()?.price }}
                                 <small class="text-lg">EGP</small></span>
                         </div>
-                        @if (product().priceAfterDiscount) {
+                        @if (product()?.priceAfterDiscount) {
                         <div
                             class="bg-danger text-white text-[11px] font-bold px-3 py-1.5 rounded-lg mb-1 shadow-lg shadow-danger/20">
                             SAVE
                             {{
                             (
-                            ((product().price - product().priceAfterDiscount) / product().price) *
+                            ((product()?.price - product()?.priceAfterDiscount) / product()?.price) *
                             100
                             ).toPrecision(2)
                             }}%
